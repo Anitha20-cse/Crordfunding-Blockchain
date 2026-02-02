@@ -1,0 +1,23 @@
+{
+  "name": "crowdfunding-blockchain",
+  "version": "1.0.0",
+  "description": "Blockchain backend for milestone-based crowdfunding platform",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy:localhost": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "test": "hardhat test",
+    "node": "hardhat node"
+  },
+  "keywords": ["blockchain", "crowdfunding", "solidity", "hardhat"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1"
+  }
+}
