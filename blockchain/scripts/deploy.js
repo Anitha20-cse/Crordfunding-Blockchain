@@ -12,19 +12,15 @@ async function main() {
 
   const contractAddress = await crowdfunding.getAddress();
   
-  console.log("✅ Crowdfunding contract deployed to:", contractAddress);
-  console.log("\n📋 Save this address for your frontend configuration!");
+  console.log("Crowdfunding contract deployed to:", contractAddress);
+  console.log("\Save this address for your frontend configuration!");
   console.log("\nContract Address:", contractAddress);
   
   // Wait for a few block confirmations
   console.log("\n⏳ Waiting for block confirmations...");
   await crowdfunding.deploymentTransaction().wait(6);
   
-  console.log("\n✅ Deployment complete!");
-  console.log("\n📝 Next steps:");
-  console.log("1. Copy the contract address above");
-  console.log("2. Update frontend/src/utils/contractConfig.js with this address");
-  console.log("3. Verify the contract on Etherscan (optional):");
+  console.log("\nDeployment complete!");
   console.log(`   npx hardhat verify --network sepolia ${contractAddress}`);
 }
 

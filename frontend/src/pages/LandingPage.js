@@ -11,8 +11,8 @@ const LandingPage = () => {
     {
       style: {
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #000000 100%)',
-        color: '#ffffff',
+        background: 'linear-gradient(135deg, #FCFCFD 0%, #E6D9FF 50%, #C7C9FF 100%)',
+        color: '#2E2E38',
         padding: '2rem',
       },
     },
@@ -36,12 +36,12 @@ const LandingPage = () => {
               style: {
                 fontSize: '4rem',
                 fontWeight: 'bold',
-                color: '#00ff00',
+                color: '#2E2E38',
                 marginBottom: '1rem',
-                textShadow: '0 0 20px rgba(0, 255, 0, 0.7)',
+                textShadow: '0 0 20px rgba(158, 231, 227, 0.4)',
               },
             },
-            '🌱 Social Fund'
+            'Social Fund'
           ),
           React.createElement(
             'p',
@@ -49,7 +49,7 @@ const LandingPage = () => {
               key: 'subtitle',
               style: {
                 fontSize: '1.5rem',
-                color: '#cccccc',
+                color: '#6B6B78',
                 marginBottom: '3rem',
                 maxWidth: '800px',
                 margin: '0 auto 3rem auto',
@@ -62,13 +62,14 @@ const LandingPage = () => {
             {
               key: 'description',
               style: {
-                background: 'rgba(0, 255, 0, 0.1)',
-                border: '2px solid #00ff00',
+                background: 'rgba(230, 217, 255, 0.3)',
+                border: '2px solid #E6D9FF',
                 borderRadius: '10px',
                 padding: '2rem',
                 maxWidth: '900px',
                 margin: '0 auto 3rem auto',
                 textAlign: 'left',
+                backdropFilter: 'blur(10px)',
               },
             },
             [
@@ -77,12 +78,12 @@ const LandingPage = () => {
                 {
                   key: 'features-title',
                   style: {
-                    color: '#00ff00',
+                    color: '#2E2E38',
                     fontSize: '2rem',
                     marginBottom: '1.5rem',
                   },
                 },
-                '✨ Key Features'
+                ' Key Features'
               ),
               React.createElement(
                 'ul',
@@ -98,33 +99,33 @@ const LandingPage = () => {
                 [
                   React.createElement(
                     'li',
-                    { key: 'f1', style: { marginBottom: '1rem' } },
-                    '🔐 Milestone-Based Fund Release: Funds are released only after contributor approval'
+                    { key: 'f1', style: { marginBottom: '1rem', color: '#2E2E38' } },
+                    ' Milestone-Based Fund Release: Funds are released only after contributor approval'
                   ),
                   React.createElement(
                     'li',
-                    { key: 'f2', style: { marginBottom: '1rem' } },
-                    '📊 Complete Transparency: All data stored on-chain, fully auditable'
+                    { key: 'f2', style: { marginBottom: '1rem', color: '#2E2E38' } },
+                    ' Complete Transparency: All datas are fully auditable'
                   ),
                   React.createElement(
                     'li',
-                    { key: 'f3', style: { marginBottom: '1rem' } },
-                    '🗳️ Democratic Voting: Contributors approve milestones based on proof of completion'
+                    { key: 'f3', style: { marginBottom: '1rem', color: '#2E2E38' } },
+                    ' Democratic Voting: Contributors approve milestones based on proof of completion'
                   ),
                   React.createElement(
                     'li',
-                    { key: 'f4', style: { marginBottom: '1rem' } },
-                    '📁 IPFS Proof Storage: Creators upload proof documents to IPFS for verification'
+                    { key: 'f4', style: { marginBottom: '1rem', color: '#2E2E38' } },
+                    ' IPFS Proof Storage: Creators upload proof documents to IPFS for verification'
                   ),
                   React.createElement(
                     'li',
-                    { key: 'f5', style: { marginBottom: '1rem' } },
-                    '💰 No Intermediaries: Direct ETH transfers, no middlemen'
+                    { key: 'f5', style: { marginBottom: '1rem', color: '#2E2E38' } },
+                    ' No Intermediaries: Direct ETH transfers, no middlemen'
                   ),
                   React.createElement(
                     'li',
-                    { key: 'f6', style: { marginBottom: '1rem' } },
-                    '🌐 Sepolia Testnet: Safe testing environment before mainnet deployment'
+                    { key: 'f6', style: { marginBottom: '1rem', color: '#2E2E38' } },
+                    ' Sepolia Testnet: Safe testing environment before mainnet deployment'
                   ),
                 ]
               ),
@@ -135,13 +136,14 @@ const LandingPage = () => {
             {
               key: 'how-it-works',
               style: {
-                background: 'rgba(0, 255, 0, 0.05)',
-                border: '2px solid rgba(0, 255, 0, 0.3)',
+                background: 'rgba(199, 201, 255, 0.3)',
+                border: '2px solid #C7C9FF',
                 borderRadius: '10px',
                 padding: '2rem',
                 maxWidth: '900px',
                 margin: '0 auto 3rem auto',
                 textAlign: 'left',
+                backdropFilter: 'blur(10px)',
               },
             },
             [
@@ -150,12 +152,12 @@ const LandingPage = () => {
                 {
                   key: 'how-title',
                   style: {
-                    color: '#00ff00',
+                    color: '#2E2E38',
                     fontSize: '2rem',
                     marginBottom: '1.5rem',
                   },
                 },
-                '🔄 How It Works'
+                ' How It Works'
               ),
               React.createElement(
                 'div',
@@ -164,38 +166,39 @@ const LandingPage = () => {
                   style: {
                     fontSize: '1.1rem',
                     lineHeight: '2',
+                    color: '#2E2E38',
                   },
                 },
                 [
                   React.createElement(
                     'p',
                     { key: 's1', style: { marginBottom: '1rem' } },
-                    '1️⃣ Creator creates a campaign with multiple milestones'
+                    '1️ Creator creates a campaign with multiple milestones'
                   ),
                   React.createElement(
                     'p',
                     { key: 's2', style: { marginBottom: '1rem' } },
-                    '2️⃣ Contributors donate ETH to support the campaign'
+                    '2️ Contributors donate ETH to support the campaign'
                   ),
                   React.createElement(
                     'p',
                     { key: 's3', style: { marginBottom: '1rem' } },
-                    '3️⃣ Creator completes a milestone and uploads proof to IPFS'
+                    '3️ Creator completes a milestone and uploads proof to IPFS'
                   ),
                   React.createElement(
                     'p',
                     { key: 's4', style: { marginBottom: '1rem' } },
-                    '4️⃣ Contributors review proof and vote to approve the milestone'
+                    '4️ Contributors review proof and vote to approve the milestone'
                   ),
                   React.createElement(
                     'p',
                     { key: 's5', style: { marginBottom: '1rem' } },
-                    '5️⃣ Once majority approves (>50%), creator releases funds for that milestone'
+                    '5️ Once majority approves (>50%), creator releases funds for that milestone'
                   ),
                   React.createElement(
                     'p',
                     { key: 's6' },
-                    '6️⃣ Process repeats for each milestone until project completion'
+                    '6️ Process repeats for each milestone until project completion'
                   ),
                 ]
               ),
@@ -220,24 +223,24 @@ const LandingPage = () => {
                       key: 'browse',
                       onClick: () => navigate('/campaigns'),
                       style: {
-                        background: '#00ff00',
-                        color: '#000000',
+                        background: '#9EE7E3',
+                        color: '#2E2E38',
                         border: 'none',
                         padding: '1rem 3rem',
                         borderRadius: '10px',
                         fontSize: '1.3rem',
                         fontWeight: 'bold',
                         cursor: 'pointer',
-                        boxShadow: '0 0 20px rgba(0, 255, 0, 0.7)',
+                        boxShadow: '0 0 20px rgba(158, 231, 227, 0.7)',
                         transition: 'all 0.3s ease',
                       },
                       onMouseEnter: (e) => {
                         e.target.style.transform = 'scale(1.05)';
-                        e.target.style.boxShadow = '0 0 30px rgba(0, 255, 0, 1)';
+                        e.target.style.boxShadow = '0 0 30px rgba(158, 231, 227, 1)';
                       },
                       onMouseLeave: (e) => {
                         e.target.style.transform = 'scale(1)';
-                        e.target.style.boxShadow = '0 0 20px rgba(0, 255, 0, 0.7)';
+                        e.target.style.boxShadow = '0 0 20px rgba(158, 231, 227, 0.7)';
                       },
                     },
                     'Browse Campaigns'
@@ -248,24 +251,24 @@ const LandingPage = () => {
                       key: 'connect',
                       onClick: connectWallet,
                       style: {
-                        background: '#00ff00',
-                        color: '#000000',
+                        background: '#9EE7E3',
+                        color: '#2E2E38',
                         border: 'none',
                         padding: '1rem 3rem',
                         borderRadius: '10px',
                         fontSize: '1.3rem',
                         fontWeight: 'bold',
                         cursor: 'pointer',
-                        boxShadow: '0 0 20px rgba(0, 255, 0, 0.7)',
+                        boxShadow: '0 0 20px rgba(158, 231, 227, 0.7)',
                         transition: 'all 0.3s ease',
                       },
                       onMouseEnter: (e) => {
                         e.target.style.transform = 'scale(1.05)';
-                        e.target.style.boxShadow = '0 0 30px rgba(0, 255, 0, 1)';
+                        e.target.style.boxShadow = '0 0 30px rgba(158, 231, 227, 1)';
                       },
                       onMouseLeave: (e) => {
                         e.target.style.transform = 'scale(1)';
-                        e.target.style.boxShadow = '0 0 20px rgba(0, 255, 0, 0.7)';
+                        e.target.style.boxShadow = '0 0 20px rgba(158, 231, 227, 0.7)';
                       },
                     },
                     'Connect Wallet to Start'
@@ -277,8 +280,8 @@ const LandingPage = () => {
                   onClick: () => navigate('/create'),
                   style: {
                     background: 'transparent',
-                    color: '#00ff00',
-                    border: '3px solid #00ff00',
+                    color: '#2E2E38',
+                    border: '3px solid #E6D9FF',
                     padding: '1rem 3rem',
                     borderRadius: '10px',
                     fontSize: '1.3rem',
@@ -287,13 +290,13 @@ const LandingPage = () => {
                     transition: 'all 0.3s ease',
                   },
                   onMouseEnter: (e) => {
-                    e.target.style.background = '#00ff00';
-                    e.target.style.color = '#000000';
+                    e.target.style.background = '#E6D9FF';
+                    e.target.style.color = '#2E2E38';
                     e.target.style.transform = 'scale(1.05)';
                   },
                   onMouseLeave: (e) => {
                     e.target.style.background = 'transparent';
-                    e.target.style.color = '#00ff00';
+                    e.target.style.color = '#2E2E38';
                     e.target.style.transform = 'scale(1)';
                   },
                 },

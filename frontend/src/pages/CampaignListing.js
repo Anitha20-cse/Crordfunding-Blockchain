@@ -71,7 +71,7 @@ const CampaignListing = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          background: '#000000',
+          background: '#FCFCFD',
         },
       },
       React.createElement(
@@ -79,7 +79,7 @@ const CampaignListing = () => {
         {
           style: {
             textAlign: 'center',
-            color: '#00ff00',
+            color: '#2E2E38',
             fontSize: '1.5rem',
           },
         },
@@ -97,14 +97,14 @@ const CampaignListing = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          background: '#000000',
+          background: '#FCFCFD',
         },
       },
       React.createElement(
         'div',
         {
           style: {
-            color: '#00ff00',
+            color: '#2E2E38',
             fontSize: '1.5rem',
           },
         },
@@ -118,7 +118,7 @@ const CampaignListing = () => {
     {
       style: {
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #000000 0%, #1a1a1a 100%)',
+        background: 'linear-gradient(135deg, #FCFCFD 0%, #E6D9FF 100%)',
         padding: '2rem',
       },
     },
@@ -138,11 +138,11 @@ const CampaignListing = () => {
             {
               key: 'title',
               style: {
-                color: '#00ff00',
+                color: '#2E2E38',
                 fontSize: '2.5rem',
                 marginBottom: '2rem',
                 textAlign: 'center',
-                textShadow: '0 0 10px rgba(0, 255, 0, 0.5)',
+                textShadow: '0 0 10px rgba(158, 231, 227, 0.3)',
               },
             },
             'Active Campaigns'
@@ -154,7 +154,7 @@ const CampaignListing = () => {
                   key: 'empty',
                   style: {
                     textAlign: 'center',
-                    color: '#cccccc',
+                    color: '#6B6B78',
                     fontSize: '1.2rem',
                     marginTop: '3rem',
                   },
@@ -177,21 +177,22 @@ const CampaignListing = () => {
                     {
                       key: campaign.id,
                       style: {
-                        background: 'rgba(0, 255, 0, 0.05)',
-                        border: '2px solid #00ff00',
-                        borderRadius: '10px',
+                        background: 'rgba(255, 255, 255, 0.9)',
+                        border: '2px solid #E6D9FF',
+                        borderRadius: '15px',
                         padding: '1.5rem',
                         cursor: 'pointer',
                         transition: 'all 0.3s ease',
+                        boxShadow: '0 4px 15px rgba(230, 217, 255, 0.3)',
                       },
                       onClick: () => navigate(`/campaign/${campaign.id}`),
                       onMouseEnter: (e) => {
                         e.currentTarget.style.transform = 'translateY(-5px)';
-                        e.currentTarget.style.boxShadow = '0 10px 30px rgba(0, 255, 0, 0.3)';
+                        e.currentTarget.style.boxShadow = '0 10px 30px rgba(158, 231, 227, 0.4)';
                       },
                       onMouseLeave: (e) => {
                         e.currentTarget.style.transform = 'translateY(0)';
-                        e.currentTarget.style.boxShadow = 'none';
+                        e.currentTarget.style.boxShadow = '0 4px 15px rgba(230, 217, 255, 0.3)';
                       },
                     },
                     [
@@ -212,10 +213,10 @@ const CampaignListing = () => {
                             {
                               key: 'status-badge',
                               style: {
-                                background: isActive(campaign.deadline) ? '#00ff00' : '#ff3333',
-                                color: '#000000',
+                                background: isActive(campaign.deadline) ? '#9EE7E3' : '#FFB3C1',
+                                color: '#2E2E38',
                                 padding: '0.3rem 0.8rem',
-                                borderRadius: '5px',
+                                borderRadius: '8px',
                                 fontSize: '0.8rem',
                                 fontWeight: 'bold',
                               },
@@ -227,7 +228,7 @@ const CampaignListing = () => {
                             {
                               key: 'milestone-count',
                               style: {
-                                color: '#00ff00',
+                                color: '#6B6B78',
                                 fontSize: '0.9rem',
                               },
                             },
@@ -240,7 +241,7 @@ const CampaignListing = () => {
                         {
                           key: 'title',
                           style: {
-                            color: '#ffffff',
+                            color: '#2E2E38',
                             fontSize: '1.3rem',
                             marginBottom: '0.5rem',
                           },
@@ -252,7 +253,7 @@ const CampaignListing = () => {
                         {
                           key: 'description',
                           style: {
-                            color: '#cccccc',
+                            color: '#6B6B78',
                             fontSize: '0.9rem',
                             marginBottom: '1rem',
                             height: '3rem',
@@ -277,7 +278,7 @@ const CampaignListing = () => {
                               style: {
                                 width: '100%',
                                 height: '10px',
-                                background: '#333333',
+                                background: '#E6D9FF',
                                 borderRadius: '5px',
                                 overflow: 'hidden',
                               },
@@ -287,7 +288,7 @@ const CampaignListing = () => {
                               style: {
                                 width: `${getProgress(campaign.totalFunds, campaign.goal)}%`,
                                 height: '100%',
-                                background: '#00ff00',
+                                background: 'linear-gradient(90deg, #9EE7E3 0%, #C7C9FF 100%)',
                                 transition: 'width 0.3s ease',
                               },
                             })
@@ -301,7 +302,7 @@ const CampaignListing = () => {
                                 justifyContent: 'space-between',
                                 marginTop: '0.5rem',
                                 fontSize: '0.9rem',
-                                color: '#00ff00',
+                                color: '#2E2E38',
                               },
                             },
                             [
@@ -328,7 +329,7 @@ const CampaignListing = () => {
                             justifyContent: 'space-between',
                             alignItems: 'center',
                             paddingTop: '1rem',
-                            borderTop: '1px solid rgba(0, 255, 0, 0.3)',
+                            borderTop: '1px solid #E6D9FF',
                           },
                         },
                         [
@@ -339,7 +340,7 @@ const CampaignListing = () => {
                               'p',
                               {
                                 style: {
-                                  color: '#cccccc',
+                                  color: '#6B6B78',
                                   fontSize: '0.8rem',
                                   margin: 0,
                                 },
@@ -354,7 +355,7 @@ const CampaignListing = () => {
                               'p',
                               {
                                 style: {
-                                  color: '#cccccc',
+                                  color: '#6B6B78',
                                   fontSize: '0.8rem',
                                   margin: 0,
                                 },

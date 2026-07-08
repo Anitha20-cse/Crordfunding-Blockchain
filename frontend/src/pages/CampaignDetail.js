@@ -13,6 +13,8 @@ const CampaignDetail = () => {
   const [selectedMilestone, setSelectedMilestone] = useState(null);
   const [loading, setLoading] = useState(true);
   const [userContribution, setUserContribution] = useState('0');
+  const [refundAmount, setRefundAmount] = useState('0');
+  const [hasClaimedRefund, setHasClaimedRefund] = useState(false);
 
   useEffect(() => {
     if (contract && account) {
@@ -41,6 +43,14 @@ const CampaignDetail = () => {
       const contribution = await contract.getContribution(id, account);
       setUserContribution(contribution.toString());
 
+      // Check if user has claimed refund
+      const refundClaimed = await contract.hasClaimedRefund(id, account);
+      setHasClaimedRefund(refundClaimed);
+
+      // Calculate available refund
+      const refund = await contract.calculateRefund(id, account);
+      setRefundAmount(refund.toString());
+
       // Load milestones
       const loadedMilestones = [];
       for (let i = 0; i < campaignData.milestoneCount; i++) {
@@ -52,9 +62,11 @@ const CampaignDetail = () => {
           amount: milestoneData.amount,
           approvalCount: milestoneData.approvalCount,
           released: milestoneData.released,
+          deadline: milestoneData.deadline,
           completionDate: milestoneData.completionDate,
           proofIPFSHash: milestoneData.proofIPFSHash,
           hasApproved: milestoneData.hasApproved,
+          failed: milestoneData.failed,
         });
       }
       setMilestones(loadedMilestones);
@@ -132,6 +144,19 @@ const CampaignDetail = () => {
     }
   };
 
+  const handleRequestRefund = async () => {
+    try {
+      const tx = await contract.requestRefund(id);
+      await tx.wait();
+
+      alert('Refund processed successfully!');
+      await loadCampaignData();
+    } catch (error) {
+      console.error('Error requesting refund:', error);
+      alert('Failed to request refund: ' + error.message);
+    }
+  };
+
   const formatEther = (value) => {
     return parseFloat(ethers.formatEther(value)).toFixed(4);
   };
@@ -161,6 +186,29 @@ const CampaignDetail = () => {
     return Math.floor(Number(campaign.contributorCount) / 2) + 1;
   };
 
+  const hasFailedMilestones = () => {
+    return milestones.some((m) => m.failed);
+  };
+
+  const canRequestRefund = () => {
+    return hasContributed() && !hasClaimedRefund && hasFailedMilestones() && refundAmount !== '0';
+  };
+
+const getTimeRemaining = (deadline) => {
+  const now = Date.now();
+  const deadlineMs = Number(deadline) * 1000;
+  const diffMs = deadlineMs - now;
+
+  if (diffMs <= 0) return 'Proof upload deadline expired';  // ✅ Updated text
+
+  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+  if (days > 0) return `${days} day${days > 1 ? 's' : ''} remaining for proof upload`;  // ✅ Updated
+  if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} remaining for proof upload`;  // ✅ Updated
+  return 'Less than 1 hour for proof upload';  // ✅ Updated
+};
+
   if (!account) {
     return React.createElement(
       'div',
@@ -170,7 +218,7 @@ const CampaignDetail = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          background: '#000000',
+          background: '#FCFCFD',
         },
       },
       React.createElement(
@@ -178,7 +226,7 @@ const CampaignDetail = () => {
         {
           style: {
             textAlign: 'center',
-            color: '#00ff00',
+            color: '#2E2E38',
             fontSize: '1.5rem',
           },
         },
@@ -196,14 +244,14 @@ const CampaignDetail = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          background: '#000000',
+          background: '#FCFCFD',
         },
       },
       React.createElement(
         'div',
         {
           style: {
-            color: '#00ff00',
+            color: '#2E2E38',
             fontSize: '1.5rem',
           },
         },
@@ -221,7 +269,7 @@ const CampaignDetail = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          background: '#000000',
+          background: '#FCFCFD',
         },
       },
       React.createElement(
@@ -229,7 +277,7 @@ const CampaignDetail = () => {
         {
           style: {
             textAlign: 'center',
-            color: '#00ff00',
+            color: '#2E2E38',
             fontSize: '1.5rem',
           },
         },
@@ -243,7 +291,7 @@ const CampaignDetail = () => {
     {
       style: {
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #000000 0%, #1a1a1a 100%)',
+        background: 'linear-gradient(135deg, #FCFCFD 0%, #E6D9FF 100%)',
         padding: '2rem',
       },
     },
@@ -262,11 +310,12 @@ const CampaignDetail = () => {
           {
             key: 'header',
             style: {
-              background: 'rgba(0, 255, 0, 0.05)',
-              border: '2px solid #00ff00',
-              borderRadius: '10px',
+              background: 'rgba(255, 255, 255, 0.9)',
+              border: '2px solid #E6D9FF',
+              borderRadius: '15px',
               padding: '2rem',
               marginBottom: '2rem',
+              boxShadow: '0 4px 20px rgba(230, 217, 255, 0.3)',
             },
           },
           [
@@ -275,7 +324,7 @@ const CampaignDetail = () => {
               {
                 key: 'title',
                 style: {
-                  color: '#00ff00',
+                  color: '#2E2E38',
                   fontSize: '2.5rem',
                   marginBottom: '1rem',
                 },
@@ -287,7 +336,7 @@ const CampaignDetail = () => {
               {
                 key: 'description',
                 style: {
-                  color: '#cccccc',
+                  color: '#6B6B78',
                   fontSize: '1.1rem',
                   marginBottom: '1.5rem',
                   lineHeight: '1.6',
@@ -312,9 +361,9 @@ const CampaignDetail = () => {
                   {
                     key: 'creator',
                     style: {
-                      background: 'rgba(0, 0, 0, 0.5)',
+                      background: 'rgba(230, 217, 255, 0.3)',
                       padding: '1rem',
-                      borderRadius: '5px',
+                      borderRadius: '10px',
                     },
                   },
                   [
@@ -322,7 +371,7 @@ const CampaignDetail = () => {
                       'p',
                       {
                         key: 'label',
-                        style: { color: '#888888', fontSize: '0.9rem', margin: 0 },
+                        style: { color: '#6B6B78', fontSize: '0.9rem', margin: 0 },
                       },
                       'Creator'
                     ),
@@ -331,10 +380,11 @@ const CampaignDetail = () => {
                       {
                         key: 'value',
                         style: {
-                          color: '#00ff00',
+                          color: '#2E2E38',
                           fontSize: '0.9rem',
                           margin: '0.3rem 0 0 0',
                           wordBreak: 'break-all',
+                          fontWeight: 'bold',
                         },
                       },
                       `${campaign.creator.substring(0, 10)}...${campaign.creator.substring(
@@ -348,9 +398,9 @@ const CampaignDetail = () => {
                   {
                     key: 'goal',
                     style: {
-                      background: 'rgba(0, 0, 0, 0.5)',
+                      background: 'rgba(199, 201, 255, 0.3)',
                       padding: '1rem',
-                      borderRadius: '5px',
+                      borderRadius: '10px',
                     },
                   },
                   [
@@ -358,7 +408,7 @@ const CampaignDetail = () => {
                       'p',
                       {
                         key: 'label',
-                        style: { color: '#888888', fontSize: '0.9rem', margin: 0 },
+                        style: { color: '#6B6B78', fontSize: '0.9rem', margin: 0 },
                       },
                       'Goal'
                     ),
@@ -367,7 +417,7 @@ const CampaignDetail = () => {
                       {
                         key: 'value',
                         style: {
-                          color: '#00ff00',
+                          color: '#2E2E38',
                           fontSize: '1.2rem',
                           fontWeight: 'bold',
                           margin: '0.3rem 0 0 0',
@@ -382,9 +432,9 @@ const CampaignDetail = () => {
                   {
                     key: 'raised',
                     style: {
-                      background: 'rgba(0, 0, 0, 0.5)',
+                      background: 'rgba(158, 231, 227, 0.3)',
                       padding: '1rem',
-                      borderRadius: '5px',
+                      borderRadius: '10px',
                     },
                   },
                   [
@@ -392,7 +442,7 @@ const CampaignDetail = () => {
                       'p',
                       {
                         key: 'label',
-                        style: { color: '#888888', fontSize: '0.9rem', margin: 0 },
+                        style: { color: '#6B6B78', fontSize: '0.9rem', margin: 0 },
                       },
                       'Raised'
                     ),
@@ -401,7 +451,7 @@ const CampaignDetail = () => {
                       {
                         key: 'value',
                         style: {
-                          color: '#00ff00',
+                          color: '#2E2E38',
                           fontSize: '1.2rem',
                           fontWeight: 'bold',
                           margin: '0.3rem 0 0 0',
@@ -416,9 +466,9 @@ const CampaignDetail = () => {
                   {
                     key: 'contributors',
                     style: {
-                      background: 'rgba(0, 0, 0, 0.5)',
+                      background: 'rgba(230, 217, 255, 0.3)',
                       padding: '1rem',
-                      borderRadius: '5px',
+                      borderRadius: '10px',
                     },
                   },
                   [
@@ -426,7 +476,7 @@ const CampaignDetail = () => {
                       'p',
                       {
                         key: 'label',
-                        style: { color: '#888888', fontSize: '0.9rem', margin: 0 },
+                        style: { color: '#6B6B78', fontSize: '0.9rem', margin: 0 },
                       },
                       'Contributors'
                     ),
@@ -435,7 +485,7 @@ const CampaignDetail = () => {
                       {
                         key: 'value',
                         style: {
-                          color: '#00ff00',
+                          color: '#2E2E38',
                           fontSize: '1.2rem',
                           fontWeight: 'bold',
                           margin: '0.3rem 0 0 0',
@@ -449,6 +499,127 @@ const CampaignDetail = () => {
             ),
           ]
         ),
+
+        // Refund Alert (if applicable)
+        canRequestRefund() &&
+          React.createElement(
+            'div',
+            {
+              key: 'refund-alert',
+              style: {
+                background: 'rgba(255, 179, 193, 0.2)',
+                border: '2px solid #FFB3C1',
+                borderRadius: '15px',
+                padding: '1.5rem',
+                marginBottom: '2rem',
+                boxShadow: '0 4px 20px rgba(255, 179, 193, 0.3)',
+              },
+            },
+            [
+              React.createElement(
+                'h3',
+                {
+                  key: 'title',
+                  style: {
+                    color: '#2E2E38',
+                    fontSize: '1.3rem',
+                    marginBottom: '0.5rem',
+                  },
+                },
+                '⚠️ Refund Available'
+              ),
+              React.createElement(
+                'p',
+                {
+                  key: 'message',
+                  style: {
+                    color: '#6B6B78',
+                    marginBottom: '1rem',
+                  },
+                },
+                'One or more milestones have failed (deadline passed without proof upload). You are eligible for a refund.'
+              ),
+              React.createElement(
+                'p',
+                {
+                  key: 'amount',
+                  style: {
+                    color: '#2E2E38',
+                    fontSize: '1.1rem',
+                    fontWeight: 'bold',
+                    marginBottom: '1rem',
+                  },
+                },
+                `Refund Amount: ${formatEther(refundAmount)} ETH`
+              ),
+              React.createElement(
+                'button',
+                {
+                  key: 'button',
+                  onClick: handleRequestRefund,
+                  style: {
+                    background: '#FFB3C1',
+                    color: '#2E2E38',
+                    border: 'none',
+                    padding: '0.8rem 2rem',
+                    borderRadius: '8px',
+                    fontSize: '1rem',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                  },
+                  onMouseEnter: (e) => {
+                    e.target.style.background = '#FF9AB0';
+                  },
+                  onMouseLeave: (e) => {
+                    e.target.style.background = '#FFB3C1';
+                  },
+                },
+                '💰 Request Refund'
+              ),
+            ]
+          ),
+
+        // Refund Already Claimed
+        hasClaimedRefund &&
+          React.createElement(
+            'div',
+            {
+              key: 'refund-claimed',
+              style: {
+                background: 'rgba(158, 231, 227, 0.2)',
+                border: '2px solid #9EE7E3',
+                borderRadius: '15px',
+                padding: '1.5rem',
+                marginBottom: '2rem',
+              },
+            },
+            [
+              React.createElement(
+                'h3',
+                {
+                  key: 'title',
+                  style: {
+                    color: '#2E2E38',
+                    fontSize: '1.3rem',
+                    marginBottom: '0.5rem',
+                  },
+                },
+                '✅ Refund Processed'
+              ),
+              React.createElement(
+                'p',
+                {
+                  key: 'message',
+                  style: {
+                    color: '#6B6B78',
+                  },
+                },
+                'You have already claimed your refund for failed milestones.'
+              ),
+            ]
+          ),
+
         // Contribution Section
         !isCreator() &&
           React.createElement(
@@ -456,11 +627,12 @@ const CampaignDetail = () => {
             {
               key: 'contribute',
               style: {
-                background: 'rgba(0, 255, 0, 0.05)',
-                border: '2px solid #00ff00',
-                borderRadius: '10px',
+                background: 'rgba(255, 255, 255, 0.9)',
+                border: '2px solid #9EE7E3',
+                borderRadius: '15px',
                 padding: '1.5rem',
                 marginBottom: '2rem',
+                boxShadow: '0 4px 20px rgba(158, 231, 227, 0.3)',
               },
             },
             [
@@ -469,7 +641,7 @@ const CampaignDetail = () => {
                 {
                   key: 'title',
                   style: {
-                    color: '#00ff00',
+                    color: '#2E2E38',
                     fontSize: '1.5rem',
                     marginBottom: '1rem',
                   },
@@ -482,8 +654,11 @@ const CampaignDetail = () => {
                   {
                     key: 'your-contribution',
                     style: {
-                      color: '#00ff00',
+                      color: '#2E2E38',
                       marginBottom: '1rem',
+                      background: 'rgba(158, 231, 227, 0.2)',
+                      padding: '0.5rem',
+                      borderRadius: '8px',
                     },
                   },
                   `Your contribution: ${formatEther(userContribution)} ETH`
@@ -509,10 +684,10 @@ const CampaignDetail = () => {
                     style: {
                       flex: 1,
                       padding: '0.8rem',
-                      background: '#000000',
-                      border: '2px solid #00ff00',
-                      borderRadius: '5px',
-                      color: '#ffffff',
+                      background: '#FCFCFD',
+                      border: '2px solid #E6D9FF',
+                      borderRadius: '8px',
+                      color: '#2E2E38',
                       fontSize: '1rem',
                     },
                   }),
@@ -522,14 +697,21 @@ const CampaignDetail = () => {
                       key: 'button',
                       onClick: handleContribute,
                       style: {
-                        background: '#00ff00',
-                        color: '#000000',
+                        background: '#9EE7E3',
+                        color: '#2E2E38',
                         border: 'none',
                         padding: '0.8rem 2rem',
-                        borderRadius: '5px',
+                        borderRadius: '8px',
                         fontSize: '1rem',
                         fontWeight: 'bold',
                         cursor: 'pointer',
+                        transition: 'all 0.3s ease',
+                      },
+                      onMouseEnter: (e) => {
+                        e.target.style.background = '#7EDDD8';
+                      },
+                      onMouseLeave: (e) => {
+                        e.target.style.background = '#9EE7E3';
                       },
                     },
                     'Contribute'
@@ -538,16 +720,18 @@ const CampaignDetail = () => {
               ),
             ]
           ),
+
         // Milestones Section
         React.createElement(
           'div',
           {
             key: 'milestones',
             style: {
-              background: 'rgba(0, 255, 0, 0.05)',
-              border: '2px solid #00ff00',
-              borderRadius: '10px',
+              background: 'rgba(255, 255, 255, 0.9)',
+              border: '2px solid #E6D9FF',
+              borderRadius: '15px',
               padding: '2rem',
+              boxShadow: '0 4px 20px rgba(230, 217, 255, 0.3)',
             },
           },
           [
@@ -556,7 +740,7 @@ const CampaignDetail = () => {
               {
                 key: 'title',
                 style: {
-                  color: '#00ff00',
+                  color: '#2E2E38',
                   fontSize: '2rem',
                   marginBottom: '1.5rem',
                 },
@@ -579,11 +763,17 @@ const CampaignDetail = () => {
                   {
                     key: milestone.id,
                     style: {
-                      background: 'rgba(0, 0, 0, 0.5)',
-                      border: milestone.released
-                        ? '2px solid #00ff00'
-                        : '2px solid rgba(0, 255, 0, 0.3)',
-                      borderRadius: '8px',
+                      background: milestone.failed
+                        ? 'rgba(255, 179, 193, 0.15)'
+                        : milestone.released
+                        ? 'rgba(158, 231, 227, 0.15)'
+                        : 'rgba(230, 217, 255, 0.15)',
+                      border: milestone.failed
+                        ? '2px solid #FFB3C1'
+                        : milestone.released
+                        ? '2px solid #9EE7E3'
+                        : '2px solid #E6D9FF',
+                      borderRadius: '12px',
                       padding: '1.5rem',
                     },
                   },
@@ -605,7 +795,7 @@ const CampaignDetail = () => {
                           {
                             key: 'title',
                             style: {
-                              color: '#ffffff',
+                              color: '#2E2E38',
                               fontSize: '1.3rem',
                               margin: 0,
                             },
@@ -617,15 +807,19 @@ const CampaignDetail = () => {
                           {
                             key: 'status',
                             style: {
-                              background: milestone.released ? '#00ff00' : '#ff9900',
-                              color: '#000000',
+                              background: milestone.failed
+                                ? '#FFB3C1'
+                                : milestone.released
+                                ? '#9EE7E3'
+                                : '#FFD4B2',
+                              color: '#2E2E38',
                               padding: '0.3rem 0.8rem',
-                              borderRadius: '5px',
+                              borderRadius: '8px',
                               fontSize: '0.8rem',
                               fontWeight: 'bold',
                             },
                           },
-                          milestone.released ? 'RELEASED' : 'PENDING'
+                          milestone.failed ? 'FAILED' : milestone.released ? 'RELEASED' : 'PENDING'
                         ),
                       ]
                     ),
@@ -634,7 +828,7 @@ const CampaignDetail = () => {
                       {
                         key: 'description',
                         style: {
-                          color: '#cccccc',
+                          color: '#6B6B78',
                           marginBottom: '1rem',
                         },
                       },
@@ -660,7 +854,7 @@ const CampaignDetail = () => {
                               'p',
                               {
                                 key: 'label',
-                                style: { color: '#888888', fontSize: '0.8rem', margin: 0 },
+                                style: { color: '#6B6B78', fontSize: '0.8rem', margin: 0 },
                               },
                               'Amount'
                             ),
@@ -669,7 +863,7 @@ const CampaignDetail = () => {
                               {
                                 key: 'value',
                                 style: {
-                                  color: '#00ff00',
+                                  color: '#2E2E38',
                                   fontSize: '1rem',
                                   fontWeight: 'bold',
                                   margin: '0.2rem 0 0 0',
@@ -681,13 +875,53 @@ const CampaignDetail = () => {
                         ),
                         React.createElement(
                           'div',
+                          { key: 'deadline' },
+                          [
+                            React.createElement(
+                              'p',
+                              {
+                                key: 'label',
+                                style: { color: '#6B6B78', fontSize: '0.8rem', margin: 0 },
+                              },
+                              'Deadline'
+                            ),
+                            React.createElement(
+                              'p',
+                              {
+                                key: 'value',
+                                style: {
+                                  color: milestone.failed ? '#FF6B6B' : '#2E2E38',
+                                  fontSize: '0.9rem',
+                                  fontWeight: milestone.failed ? 'bold' : 'normal',
+                                  margin: '0.2rem 0 0 0',
+                                },
+                              },
+                              formatDate(milestone.deadline)
+                            ),
+                            React.createElement(
+                              'p',
+                              {
+                                key: 'time-remaining',
+                                style: {
+                                  color: '#6B6B78',
+                                  fontSize: '0.75rem',
+                                  margin: '0.2rem 0 0 0',
+                                  fontStyle: 'italic',
+                                },
+                              },
+                              getTimeRemaining(milestone.deadline)
+                            ),
+                          ]
+                        ),
+                        React.createElement(
+                          'div',
                           { key: 'approvals' },
                           [
                             React.createElement(
                               'p',
                               {
                                 key: 'label',
-                                style: { color: '#888888', fontSize: '0.8rem', margin: 0 },
+                                style: { color: '#6B6B78', fontSize: '0.8rem', margin: 0 },
                               },
                               'Approvals'
                             ),
@@ -696,7 +930,7 @@ const CampaignDetail = () => {
                               {
                                 key: 'value',
                                 style: {
-                                  color: '#00ff00',
+                                  color: '#2E2E38',
                                   fontSize: '1rem',
                                   fontWeight: 'bold',
                                   margin: '0.2rem 0 0 0',
@@ -714,16 +948,16 @@ const CampaignDetail = () => {
                               'p',
                               {
                                 key: 'label',
-                                style: { color: '#888888', fontSize: '0.8rem', margin: 0 },
+                                style: { color: '#6B6B78', fontSize: '0.8rem', margin: 0 },
                               },
-                              'Completion Date'
+                              'Completion'
                             ),
                             React.createElement(
                               'p',
                               {
                                 key: 'value',
                                 style: {
-                                  color: '#00ff00',
+                                  color: '#2E2E38',
                                   fontSize: '0.9rem',
                                   margin: '0.2rem 0 0 0',
                                 },
@@ -734,6 +968,33 @@ const CampaignDetail = () => {
                         ),
                       ]
                     ),
+
+                    // Failed milestone warning
+                    milestone.failed &&
+                      React.createElement(
+                        'div',
+                        {
+                          key: 'failed-warning',
+                          style: {
+                            background: 'rgba(255, 107, 107, 0.1)',
+                            padding: '1rem',
+                            borderRadius: '8px',
+                            marginBottom: '1rem',
+                          },
+                        },
+                        React.createElement(
+                          'p',
+                          {
+                            style: {
+                              color: '#FF6B6B',
+                              fontWeight: 'bold',
+                              margin: 0,
+                            },
+                          },
+                          '❌ This milestone has failed - deadline passed without proof upload. Contributors can request refunds.'
+                        )
+                      ),
+
                     // Proof section
                     milestone.proofIPFSHash &&
                       React.createElement(
@@ -741,9 +1002,9 @@ const CampaignDetail = () => {
                         {
                           key: 'proof',
                           style: {
-                            background: 'rgba(0, 255, 0, 0.1)',
+                            background: 'rgba(158, 231, 227, 0.2)',
                             padding: '1rem',
-                            borderRadius: '5px',
+                            borderRadius: '8px',
                             marginBottom: '1rem',
                           },
                         },
@@ -753,7 +1014,7 @@ const CampaignDetail = () => {
                             {
                               key: 'label',
                               style: {
-                                color: '#00ff00',
+                                color: '#2E2E38',
                                 fontWeight: 'bold',
                                 marginBottom: '0.5rem',
                               },
@@ -764,11 +1025,11 @@ const CampaignDetail = () => {
                             'a',
                             {
                               key: 'link',
-                              href: `https://ipfs.io/ipfs/${milestone.proofIPFSHash}`,
+                              href: `https://gateway.pinata.cloud/ipfs/${milestone.proofIPFSHash}`,
                               target: '_blank',
                               rel: 'noopener noreferrer',
                               style: {
-                                color: '#00ff00',
+                                color: '#2E2E38',
                                 textDecoration: 'underline',
                                 wordBreak: 'break-all',
                               },
@@ -777,6 +1038,7 @@ const CampaignDetail = () => {
                           ),
                         ]
                       ),
+
                     // Action buttons
                     React.createElement(
                       'div',
@@ -792,6 +1054,7 @@ const CampaignDetail = () => {
                         // Creator: Upload proof
                         isCreator() &&
                           !milestone.released &&
+                          !milestone.failed &&
                           !milestone.proofIPFSHash &&
                           React.createElement(
                             'div',
@@ -810,10 +1073,10 @@ const CampaignDetail = () => {
                                     style: {
                                       width: '100%',
                                       padding: '0.6rem',
-                                      background: '#000000',
-                                      border: '1px solid #00ff00',
-                                      borderRadius: '5px',
-                                      color: '#ffffff',
+                                      background: '#FCFCFD',
+                                      border: '1px solid #E6D9FF',
+                                      borderRadius: '8px',
+                                      color: '#2E2E38',
                                       marginBottom: '0.5rem',
                                     },
                                   }),
@@ -831,11 +1094,11 @@ const CampaignDetail = () => {
                                           onClick: () => handleUploadProof(milestone.id),
                                           style: {
                                             flex: 1,
-                                            background: '#00ff00',
-                                            color: '#000000',
+                                            background: '#9EE7E3',
+                                            color: '#2E2E38',
                                             border: 'none',
                                             padding: '0.6rem',
-                                            borderRadius: '5px',
+                                            borderRadius: '8px',
                                             fontWeight: 'bold',
                                             cursor: 'pointer',
                                           },
@@ -848,11 +1111,11 @@ const CampaignDetail = () => {
                                           key: 'cancel',
                                           onClick: () => setSelectedMilestone(null),
                                           style: {
-                                            background: '#ff3333',
-                                            color: '#ffffff',
+                                            background: '#FFB3C1',
+                                            color: '#2E2E38',
                                             border: 'none',
                                             padding: '0.6rem 1rem',
-                                            borderRadius: '5px',
+                                            borderRadius: '8px',
                                             cursor: 'pointer',
                                           },
                                         },
@@ -867,11 +1130,11 @@ const CampaignDetail = () => {
                                     key: 'upload',
                                     onClick: () => setSelectedMilestone(milestone.id),
                                     style: {
-                                      background: '#ff9900',
-                                      color: '#000000',
+                                      background: '#FFD4B2',
+                                      color: '#2E2E38',
                                       border: 'none',
                                       padding: '0.6rem 1.5rem',
-                                      borderRadius: '5px',
+                                      borderRadius: '8px',
                                       fontWeight: 'bold',
                                       cursor: 'pointer',
                                     },
@@ -879,9 +1142,11 @@ const CampaignDetail = () => {
                                   '📤 Upload Proof'
                                 )
                           ),
+
                         // Contributor: Approve milestone
                         hasContributed() &&
                           !milestone.released &&
+                          !milestone.failed &&
                           milestone.proofIPFSHash &&
                           !milestone.hasApproved &&
                           React.createElement(
@@ -890,17 +1155,25 @@ const CampaignDetail = () => {
                               key: 'approve',
                               onClick: () => handleApproveMilestone(milestone.id),
                               style: {
-                                background: '#00ff00',
-                                color: '#000000',
+                                background: '#9EE7E3',
+                                color: '#2E2E38',
                                 border: 'none',
                                 padding: '0.6rem 1.5rem',
-                                borderRadius: '5px',
+                                borderRadius: '8px',
                                 fontWeight: 'bold',
                                 cursor: 'pointer',
+                                transition: 'all 0.3s ease',
+                              },
+                              onMouseEnter: (e) => {
+                                e.target.style.background = '#7EDDD8';
+                              },
+                              onMouseLeave: (e) => {
+                                e.target.style.background = '#9EE7E3';
                               },
                             },
                             '✅ Approve Milestone'
                           ),
+
                         // Show if contributor already approved
                         hasContributed() &&
                           milestone.hasApproved &&
@@ -910,16 +1183,20 @@ const CampaignDetail = () => {
                             {
                               key: 'approved',
                               style: {
-                                color: '#00ff00',
+                                color: '#2E2E38',
                                 padding: '0.6rem 1.5rem',
                                 fontWeight: 'bold',
+                                background: 'rgba(158, 231, 227, 0.3)',
+                                borderRadius: '8px',
                               },
                             },
                             '✓ You approved this milestone'
                           ),
+
                         // Creator: Release funds
                         isCreator() &&
                           !milestone.released &&
+                          !milestone.failed &&
                           milestone.proofIPFSHash &&
                           Number(milestone.approvalCount) >= getRequiredApprovals() &&
                           React.createElement(
@@ -928,14 +1205,23 @@ const CampaignDetail = () => {
                               key: 'release',
                               onClick: () => handleReleaseFunds(milestone.id),
                               style: {
-                                background: '#00ff00',
-                                color: '#000000',
+                                background: '#9EE7E3',
+                                color: '#2E2E38',
                                 border: 'none',
                                 padding: '0.6rem 1.5rem',
-                                borderRadius: '5px',
+                                borderRadius: '8px',
                                 fontWeight: 'bold',
                                 cursor: 'pointer',
-                                boxShadow: '0 0 10px rgba(0, 255, 0, 0.5)',
+                                boxShadow: '0 0 10px rgba(158, 231, 227, 0.5)',
+                                transition: 'all 0.3s ease',
+                              },
+                              onMouseEnter: (e) => {
+                                e.target.style.background = '#7EDDD8';
+                                e.target.style.boxShadow = '0 0 20px rgba(158, 231, 227, 0.8)';
+                              },
+                              onMouseLeave: (e) => {
+                                e.target.style.background = '#9EE7E3';
+                                e.target.style.boxShadow = '0 0 10px rgba(158, 231, 227, 0.5)';
                               },
                             },
                             '💰 Release Funds'

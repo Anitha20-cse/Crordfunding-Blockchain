@@ -1,8 +1,5 @@
 // Contract configuration
-export const CONTRACT_ADDRESS = "0x1F4C8aA1082eCE29802b715ac1D842E65a108ab2";
-
-// Replace this with your deployed contract address after deployment
-// You'll get this address after running: npm run deploy:sepolia
+export const CONTRACT_ADDRESS = "0x9742f2Cc4Bb7897013b71C478fF887FA5b802bBA";
 
 export const SEPOLIA_CHAIN_ID = "0xaa36a7"; // 11155111 in hex
 
@@ -18,7 +15,7 @@ export const SEPOLIA_NETWORK_CONFIG = {
   blockExplorerUrls: ["https://sepolia.etherscan.io/"],
 };
 
-// Contract ABI - This will be copied from artifacts after compilation
+// Updated Contract ABI with refund functions
 export const CONTRACT_ABI = [
   {
     "anonymous": false,
@@ -137,6 +134,31 @@ export const CONTRACT_ABI = [
       {
         "indexed": false,
         "internalType": "uint256",
+        "name": "deadline",
+        "type": "uint256"
+      }
+    ],
+    "name": "MilestoneFailed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "campaignId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "milestoneId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
         "name": "amount",
         "type": "uint256"
       },
@@ -176,6 +198,31 @@ export const CONTRACT_ABI = [
     "type": "event"
   },
   {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "campaignId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "contributor",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "name": "RefundProcessed",
+    "type": "event"
+  },
+  {
     "inputs": [
       {
         "internalType": "uint256",
@@ -191,6 +238,30 @@ export const CONTRACT_ABI = [
     "name": "approveMilestone",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_campaignId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "_contributor",
+        "type": "address"
+      }
+    ],
+    "name": "calculateRefund",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
     "type": "function"
   },
   {
@@ -308,6 +379,11 @@ export const CONTRACT_ABI = [
       {
         "internalType": "uint256[]",
         "name": "_milestoneAmounts",
+        "type": "uint256[]"
+      },
+      {
+        "internalType": "uint256[]",
+        "name": "_milestoneDurationDays",
         "type": "uint256[]"
       }
     ],
@@ -455,6 +531,11 @@ export const CONTRACT_ABI = [
       },
       {
         "internalType": "uint256",
+        "name": "deadline",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
         "name": "completionDate",
         "type": "uint256"
       },
@@ -466,6 +547,35 @@ export const CONTRACT_ABI = [
       {
         "internalType": "bool",
         "name": "hasApproved",
+        "type": "bool"
+      },
+      {
+        "internalType": "bool",
+        "name": "failed",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_campaignId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "_contributor",
+        "type": "address"
+      }
+    ],
+    "name": "hasClaimedRefund",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
         "type": "bool"
       }
     ],
@@ -483,14 +593,9 @@ export const CONTRACT_ABI = [
         "internalType": "uint256",
         "name": "_milestoneId",
         "type": "uint256"
-      },
-      {
-        "internalType": "address",
-        "name": "_contributor",
-        "type": "address"
       }
     ],
-    "name": "hasApprovedMilestone",
+    "name": "isMilestoneFailed",
     "outputs": [
       {
         "internalType": "bool",
@@ -515,6 +620,19 @@ export const CONTRACT_ABI = [
       }
     ],
     "name": "releaseMilestoneFunds",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_campaignId",
+        "type": "uint256"
+      }
+    ],
+    "name": "requestRefund",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"

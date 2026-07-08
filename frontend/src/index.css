@@ -11,8 +11,8 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #000000;
-  color: #ffffff;
+  background: #FCFCFD;
+  color: #2E2E38;
 }
 
 code {
@@ -26,16 +26,16 @@ code {
 }
 
 ::-webkit-scrollbar-track {
-  background: #000000;
+  background: #FCFCFD;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #00ff00;
+  background: #E6D9FF;
   border-radius: 5px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #00cc00;
+  background: #C7C9FF;
 }
 
 /* Input autofill styling */
@@ -45,7 +45,7 @@ input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 textarea:-webkit-autofill:hover,
 textarea:-webkit-autofill:focus {
-  -webkit-text-fill-color: #ffffff;
-  -webkit-box-shadow: 0 0 0px 1000px #000000 inset;
+  -webkit-text-fill-color: #2E2E38;
+  -webkit-box-shadow: 0 0 0px 1000px #FCFCFD inset;
   transition: background-color 5000s ease-in-out 0s;
 }

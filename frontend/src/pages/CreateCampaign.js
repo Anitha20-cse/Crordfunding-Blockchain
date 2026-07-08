@@ -14,7 +14,7 @@ const CreateCampaign = () => {
     duration: '',
   });
   const [milestones, setMilestones] = useState([
-    { title: '', description: '', amount: '' },
+    { title: '', description: '', amount: '', durationDays: '' }, // Added durationDays
   ]);
 
   const handleInputChange = (e) => {
@@ -31,7 +31,7 @@ const CreateCampaign = () => {
   };
 
   const addMilestone = () => {
-    setMilestones([...milestones, { title: '', description: '', amount: '' }]);
+    setMilestones([...milestones, { title: '', description: '', amount: '', durationDays: '' }]);
   };
 
   const removeMilestone = (index) => {
@@ -48,8 +48,8 @@ const CreateCampaign = () => {
     }
 
     for (let i = 0; i < milestones.length; i++) {
-      if (!milestones[i].title || !milestones[i].description || !milestones[i].amount) {
-        alert(`Please fill in all fields for Milestone ${i + 1}`);
+      if (!milestones[i].title || !milestones[i].description || !milestones[i].amount || !milestones[i].durationDays) {
+        alert(`Please fill in all fields for Milestone ${i + 1} including deadline`);
         return false;
       }
     }
@@ -63,6 +63,20 @@ const CreateCampaign = () => {
     if (Math.abs(totalMilestoneAmount - goalAmount) > 0.001) {
       alert(
         `Sum of milestone amounts (${totalMilestoneAmount} ETH) must equal goal amount (${goalAmount} ETH)`
+      );
+      return false;
+    }
+
+    // Validate that total milestone duration doesn't exceed campaign duration
+    const totalMilestoneDays = milestones.reduce(
+      (sum, m) => sum + parseInt(m.durationDays || 0),
+      0
+    );
+    const campaignDuration = parseInt(formData.duration);
+
+    if (totalMilestoneDays > campaignDuration) {
+      alert(
+        `Total milestone duration (${totalMilestoneDays} days) cannot exceed campaign duration (${campaignDuration} days)`
       );
       return false;
     }
@@ -89,6 +103,7 @@ const CreateCampaign = () => {
       const milestoneTitles = milestones.map((m) => m.title);
       const milestoneDescriptions = milestones.map((m) => m.description);
       const milestoneAmounts = milestones.map((m) => ethers.parseEther(m.amount));
+      const milestoneDurations = milestones.map((m) => parseInt(m.durationDays)); // NEW
 
       const tx = await contract.createCampaign(
         formData.title,
@@ -97,7 +112,8 @@ const CreateCampaign = () => {
         parseInt(formData.duration),
         milestoneTitles,
         milestoneDescriptions,
-        milestoneAmounts
+        milestoneAmounts,
+        milestoneDurations // NEW parameter
       );
 
       await tx.wait();
@@ -121,7 +137,7 @@ const CreateCampaign = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          background: '#000000',
+          background: '#FCFCFD',
         },
       },
       React.createElement(
@@ -129,7 +145,7 @@ const CreateCampaign = () => {
         {
           style: {
             textAlign: 'center',
-            color: '#00ff00',
+            color: '#2E2E38',
             fontSize: '1.5rem',
           },
         },
@@ -143,7 +159,7 @@ const CreateCampaign = () => {
     {
       style: {
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #000000 0%, #1a1a1a 100%)',
+        background: 'linear-gradient(135deg, #FCFCFD 0%, #E6D9FF 100%)',
         padding: '2rem',
       },
     },
@@ -161,11 +177,11 @@ const CreateCampaign = () => {
           {
             key: 'title',
             style: {
-              color: '#00ff00',
+              color: '#2E2E38',
               fontSize: '2.5rem',
               marginBottom: '2rem',
               textAlign: 'center',
-              textShadow: '0 0 10px rgba(0, 255, 0, 0.5)',
+              textShadow: '0 0 10px rgba(158, 231, 227, 0.3)',
             },
           },
           'Create New Campaign'
@@ -176,10 +192,11 @@ const CreateCampaign = () => {
             key: 'form',
             onSubmit: handleSubmit,
             style: {
-              background: 'rgba(0, 255, 0, 0.05)',
-              border: '2px solid #00ff00',
-              borderRadius: '10px',
+              background: 'rgba(255, 255, 255, 0.9)',
+              border: '2px solid #E6D9FF',
+              borderRadius: '15px',
               padding: '2rem',
+              boxShadow: '0 4px 20px rgba(230, 217, 255, 0.3)',
             },
           },
           [
@@ -195,7 +212,7 @@ const CreateCampaign = () => {
                   {
                     key: 'section-title',
                     style: {
-                      color: '#00ff00',
+                      color: '#2E2E38',
                       fontSize: '1.5rem',
                       marginBottom: '1.5rem',
                     },
@@ -212,7 +229,7 @@ const CreateCampaign = () => {
                         key: 'label',
                         style: {
                           display: 'block',
-                          color: '#00ff00',
+                          color: '#2E2E38',
                           marginBottom: '0.5rem',
                           fontWeight: 'bold',
                         },
@@ -229,10 +246,10 @@ const CreateCampaign = () => {
                       style: {
                         width: '100%',
                         padding: '0.8rem',
-                        background: '#000000',
-                        border: '2px solid #00ff00',
-                        borderRadius: '5px',
-                        color: '#ffffff',
+                        background: '#FCFCFD',
+                        border: '2px solid #E6D9FF',
+                        borderRadius: '8px',
+                        color: '#2E2E38',
                         fontSize: '1rem',
                       },
                     }),
@@ -248,7 +265,7 @@ const CreateCampaign = () => {
                         key: 'label',
                         style: {
                           display: 'block',
-                          color: '#00ff00',
+                          color: '#2E2E38',
                           marginBottom: '0.5rem',
                           fontWeight: 'bold',
                         },
@@ -265,10 +282,10 @@ const CreateCampaign = () => {
                       style: {
                         width: '100%',
                         padding: '0.8rem',
-                        background: '#000000',
-                        border: '2px solid #00ff00',
-                        borderRadius: '5px',
-                        color: '#ffffff',
+                        background: '#FCFCFD',
+                        border: '2px solid #E6D9FF',
+                        borderRadius: '8px',
+                        color: '#2E2E38',
                         fontSize: '1rem',
                         resize: 'vertical',
                       },
@@ -296,7 +313,7 @@ const CreateCampaign = () => {
                             key: 'label',
                             style: {
                               display: 'block',
-                              color: '#00ff00',
+                              color: '#2E2E38',
                               marginBottom: '0.5rem',
                               fontWeight: 'bold',
                             },
@@ -315,10 +332,10 @@ const CreateCampaign = () => {
                           style: {
                             width: '100%',
                             padding: '0.8rem',
-                            background: '#000000',
-                            border: '2px solid #00ff00',
-                            borderRadius: '5px',
-                            color: '#ffffff',
+                            background: '#FCFCFD',
+                            border: '2px solid #E6D9FF',
+                            borderRadius: '8px',
+                            color: '#2E2E38',
                             fontSize: '1rem',
                           },
                         }),
@@ -334,12 +351,12 @@ const CreateCampaign = () => {
                             key: 'label',
                             style: {
                               display: 'block',
-                              color: '#00ff00',
+                              color: '#2E2E38',
                               marginBottom: '0.5rem',
                               fontWeight: 'bold',
                             },
                           },
-                          'Duration (Days)'
+                          'Campaign Duration (Days)'
                         ),
                         React.createElement('input', {
                           key: 'input',
@@ -347,15 +364,15 @@ const CreateCampaign = () => {
                           name: 'duration',
                           value: formData.duration,
                           onChange: handleInputChange,
-                          placeholder: '30',
+                          placeholder: '90',
                           min: '1',
                           style: {
                             width: '100%',
                             padding: '0.8rem',
-                            background: '#000000',
-                            border: '2px solid #00ff00',
-                            borderRadius: '5px',
-                            color: '#ffffff',
+                            background: '#FCFCFD',
+                            border: '2px solid #E6D9FF',
+                            borderRadius: '8px',
+                            color: '#2E2E38',
                             fontSize: '1rem',
                           },
                         }),
@@ -372,7 +389,7 @@ const CreateCampaign = () => {
                 style: {
                   marginBottom: '2rem',
                   paddingTop: '2rem',
-                  borderTop: '2px solid rgba(0, 255, 0, 0.3)',
+                  borderTop: '2px solid #E6D9FF',
                 },
               },
               [
@@ -393,7 +410,7 @@ const CreateCampaign = () => {
                       {
                         key: 'title',
                         style: {
-                          color: '#00ff00',
+                          color: '#2E2E38',
                           fontSize: '1.5rem',
                           margin: 0,
                         },
@@ -407,11 +424,11 @@ const CreateCampaign = () => {
                         type: 'button',
                         onClick: addMilestone,
                         style: {
-                          background: '#00ff00',
-                          color: '#000000',
+                          background: '#9EE7E3',
+                          color: '#2E2E38',
                           border: 'none',
                           padding: '0.5rem 1rem',
-                          borderRadius: '5px',
+                          borderRadius: '8px',
                           cursor: 'pointer',
                           fontWeight: 'bold',
                         },
@@ -426,9 +443,9 @@ const CreateCampaign = () => {
                     {
                       key: index,
                       style: {
-                        background: 'rgba(0, 0, 0, 0.5)',
-                        border: '1px solid rgba(0, 255, 0, 0.5)',
-                        borderRadius: '8px',
+                        background: 'rgba(230, 217, 255, 0.2)',
+                        border: '1px solid #E6D9FF',
+                        borderRadius: '12px',
                         padding: '1.5rem',
                         marginBottom: '1.5rem',
                       },
@@ -451,7 +468,7 @@ const CreateCampaign = () => {
                             {
                               key: 'title',
                               style: {
-                                color: '#00ff00',
+                                color: '#2E2E38',
                                 margin: 0,
                               },
                             },
@@ -465,11 +482,11 @@ const CreateCampaign = () => {
                                 type: 'button',
                                 onClick: () => removeMilestone(index),
                                 style: {
-                                  background: '#ff3333',
-                                  color: '#ffffff',
+                                  background: '#FFB3C1',
+                                  color: '#2E2E38',
                                   border: 'none',
                                   padding: '0.3rem 0.8rem',
-                                  borderRadius: '5px',
+                                  borderRadius: '8px',
                                   cursor: 'pointer',
                                   fontSize: '0.9rem',
                                 },
@@ -488,7 +505,7 @@ const CreateCampaign = () => {
                               key: 'label',
                               style: {
                                 display: 'block',
-                                color: '#cccccc',
+                                color: '#2E2E38',
                                 marginBottom: '0.3rem',
                                 fontSize: '0.9rem',
                               },
@@ -504,10 +521,10 @@ const CreateCampaign = () => {
                             style: {
                               width: '100%',
                               padding: '0.6rem',
-                              background: '#000000',
-                              border: '1px solid #00ff00',
-                              borderRadius: '5px',
-                              color: '#ffffff',
+                              background: '#FCFCFD',
+                              border: '1px solid #E6D9FF',
+                              borderRadius: '8px',
+                              color: '#2E2E38',
                             },
                           }),
                         ]
@@ -522,7 +539,7 @@ const CreateCampaign = () => {
                               key: 'label',
                               style: {
                                 display: 'block',
-                                color: '#cccccc',
+                                color: '#2E2E38',
                                 marginBottom: '0.3rem',
                                 fontSize: '0.9rem',
                               },
@@ -539,10 +556,10 @@ const CreateCampaign = () => {
                             style: {
                               width: '100%',
                               padding: '0.6rem',
-                              background: '#000000',
-                              border: '1px solid #00ff00',
-                              borderRadius: '5px',
-                              color: '#ffffff',
+                              background: '#FCFCFD',
+                              border: '1px solid #E6D9FF',
+                              borderRadius: '8px',
+                              color: '#2E2E38',
                               resize: 'vertical',
                             },
                           }),
@@ -550,39 +567,102 @@ const CreateCampaign = () => {
                       ),
                       React.createElement(
                         'div',
-                        { key: 'amount-input' },
+                        {
+                          key: 'amount-duration-grid',
+                          style: {
+                            display: 'grid',
+                            gridTemplateColumns: '1fr 1fr',
+                            gap: '1rem',
+                          },
+                        },
                         [
                           React.createElement(
-                            'label',
-                            {
-                              key: 'label',
-                              style: {
-                                display: 'block',
-                                color: '#cccccc',
-                                marginBottom: '0.3rem',
-                                fontSize: '0.9rem',
-                              },
-                            },
-                            'Amount (ETH)'
+                            'div',
+                            { key: 'amount-input' },
+                            [
+                              React.createElement(
+                                'label',
+                                {
+                                  key: 'label',
+                                  style: {
+                                    display: 'block',
+                                    color: '#2E2E38',
+                                    marginBottom: '0.3rem',
+                                    fontSize: '0.9rem',
+                                  },
+                                },
+                                'Amount (ETH)'
+                              ),
+                              React.createElement('input', {
+                                key: 'input',
+                                type: 'number',
+                                value: milestone.amount,
+                                onChange: (e) => handleMilestoneChange(index, 'amount', e.target.value),
+                                placeholder: '1.5',
+                                step: '0.001',
+                                min: '0',
+                                style: {
+                                  width: '100%',
+                                  padding: '0.6rem',
+                                  background: '#FCFCFD',
+                                  border: '1px solid #E6D9FF',
+                                  borderRadius: '8px',
+                                  color: '#2E2E38',
+                                },
+                              }),
+                            ]
                           ),
-                          React.createElement('input', {
-                            key: 'input',
-                            type: 'number',
-                            value: milestone.amount,
-                            onChange: (e) => handleMilestoneChange(index, 'amount', e.target.value),
-                            placeholder: '1.5',
-                            step: '0.001',
-                            min: '0',
-                            style: {
-                              width: '100%',
-                              padding: '0.6rem',
-                              background: '#000000',
-                              border: '1px solid #00ff00',
-                              borderRadius: '5px',
-                              color: '#ffffff',
-                            },
-                          }),
+                          React.createElement(
+                            'div',
+                            { key: 'duration-input' },
+                            [
+                              React.createElement(
+                                'label',
+                                {
+                                  key: 'label',
+                                  style: {
+                                    display: 'block',
+                                    color: '#2E2E38',
+                                    marginBottom: '0.3rem',
+                                    fontSize: '0.9rem',
+                                  },
+                                },
+                                'Deadline (Days)'
+                              ),
+                              React.createElement('input', {
+                                key: 'input',
+                                type: 'number',
+                                value: milestone.durationDays,
+                                onChange: (e) => handleMilestoneChange(index, 'durationDays', e.target.value),
+                                placeholder: '30',
+                                min: '1',
+                                style: {
+                                  width: '100%',
+                                  padding: '0.6rem',
+                                  background: '#FCFCFD',
+                                  border: '1px solid #E6D9FF',
+                                  borderRadius: '8px',
+                                  color: '#2E2E38',
+                                },
+                              }),
+                            ]
+                          ),
                         ]
+                      ),
+                      React.createElement(
+                        'p',
+                        {
+                          key: 'deadline-note',
+                          style: {
+                            fontSize: '0.8rem',
+                            color: '#6B6B78',
+                            marginTop: '0.5rem',
+                            fontStyle: 'italic',
+                          },
+                        },
+                        `⏰ Deadline: ${milestone.durationDays || '0'} days from campaign start ${
+                          index > 0 ? '(cumulative with previous milestones)' : ''
+                        }`
                       ),
                     ]
                   )
@@ -597,15 +677,15 @@ const CreateCampaign = () => {
                 disabled: loading,
                 style: {
                   width: '100%',
-                  background: loading ? '#666666' : '#00ff00',
-                  color: '#000000',
+                  background: loading ? '#C7C9FF' : '#9EE7E3',
+                  color: '#2E2E38',
                   border: 'none',
                   padding: '1rem',
-                  borderRadius: '8px',
+                  borderRadius: '10px',
                   fontSize: '1.2rem',
                   fontWeight: 'bold',
                   cursor: loading ? 'not-allowed' : 'pointer',
-                  boxShadow: loading ? 'none' : '0 0 20px rgba(0, 255, 0, 0.5)',
+                  boxShadow: loading ? 'none' : '0 0 20px rgba(158, 231, 227, 0.5)',
                 },
               },
               loading ? 'Creating Campaign...' : 'Create Campaign'
